@@ -1,0 +1,81 @@
+# docker-compose.yml - two services: the app (Apache+PHP) and the database
+# (MariaDB). Run `docker compose up -d` from this folder to start both.
+#
+# First-time setup: on the very first start, "db" has an empty data volume,
+# so MariaDB automatically runs everything in docker/db-init/ once - this
+# creates the schema, seed data, and the least-privilege invoice_app MySQL
+# user, with no manual phpMyAdmin step needed. After that, run
+# insert-admin.sql yourself (it needs your real email edited in first):
+#
+#   docker compose exec -T db mariadb -uroot -p"$DB_ROOT_PASSWORD" invoice_system < insert-admin.sql
+#
+# (MariaDB 11's image dropped the "mysql"-named client binaries - it's
+# "mariadb"/"mariadb-admin"/"mariadb-dump" now. See DEPLOYMENT-GUIDE.md's
+# Troubleshooting section if a command below says "executable file not
+# found".)
+#
+# Migrating an EXISTING database instead of starting fresh? Don't rely on
+# db-init/ (it only runs on an empty volume) - restore your exported dump
+# after `docker compose up -d` instead:
+#
+#   gunzip -c invoice_system.sql.gz | docker compose exec -T db mariadb -uroot -p"$DB_ROOT_PASSWORD" invoice_system
+#
+# Already have data and just need to pick up NEW columns/tables after an app
+# update (like this one)? Run migrate.sql - it's written to be safe to run
+# more than once, so this is also the right move if you're not sure whether
+# you're already caught up:
+#
+#   docker compose exec -T db mariadb -uroot -p"$DB_ROOT_PASSWORD" invoice_system < migrate.sql
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"   # visit http://localhost locally, or point ngrok/a host Nginx reverse proxy at this port in production
+    volumes:
+      - ./:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: invoice_system
+      DB_USER: invoice_app
+      DB_PASS: ${DB_PASS}
+      APP_ENC_KEY: ${APP_ENC_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: mariadb:11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: invoice_system
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    # No "ports:" mapping here on purpose - the database is only reachable
+    # from the "app" container over Docker's internal network, never from
+    # the host or the internet. This is what makes 'invoice_app'@'%' in
+    # 02-db-security-setup.sql safe despite the wider host wildcard.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  db_data:

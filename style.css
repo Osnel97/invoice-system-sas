@@ -1,0 +1,403 @@
+/* Shared styles for the invoice system - Material Design inspired.
+   Brand colors come from CSS custom properties set per-page via
+   theme_style_tag() (Settings -> Brand Theme): --primary / --secondary.
+   Falls back to a sensible default if a page forgets to include the tag. */
+:root {
+    --primary: #2563eb;
+    --secondary: #1e293b;
+    --primary-hover: color-mix(in srgb, var(--primary) 85%, black);
+    --surface: #ffffff;
+    --bg: #f3f4f8;
+    --text: #1f2430;
+    --text-muted: #667085;
+    --border: #e3e7ef;
+    --elevation-1: 0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.08);
+    --elevation-2: 0 2px 6px rgba(16,24,40,0.08), 0 4px 12px rgba(16,24,40,0.08);
+    --elevation-3: 0 8px 24px rgba(16,24,40,0.14);
+    --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* ---------- Navigation ---------- */
+nav {
+    background: var(--secondary);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    box-shadow: var(--elevation-2);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+nav .brand {
+    color: #fff;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 0.2px;
+    padding: 16px 20px 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+nav .brand img { height: 28px; width: auto; border-radius: 4px; }
+nav a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    padding: 18px 14px;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    border-bottom: 3px solid transparent;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+nav a:hover { color: #fff; background: rgba(255,255,255,0.06); }
+nav a.active { color: #fff; border-bottom-color: var(--primary); }
+.nav-right { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; }
+.nav-profile { color: #94a3b8; font-size: 13px; }
+/* Hidden on desktop. display:contents makes .nav-links invisible to layout
+   entirely, so its children (every nav link + .nav-right) act as if they
+   were direct children of <nav> itself - i.e. exactly the flex layout this
+   already had before .nav-links existed. The mobile media query below
+   turns .nav-links into a real collapsible block instead. */
+.nav-toggle { display: none; background: none; border: none; color: #fff; font-size: 22px; line-height: 1; padding: 8px 10px; cursor: pointer; margin-left: auto; }
+.nav-links { display: contents; }
+
+/* ---------- Layout ---------- */
+.container { max-width: 1080px; margin: 28px auto; padding: 0 16px; }
+h1 { font-size: 25px; font-weight: 600; margin: 0 0 18px; letter-spacing: 0.1px; }
+h2 { font-weight: 600; }
+
+/* ---------- Cards (Material "surface" elements) ---------- */
+.card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--elevation-1);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    transition: box-shadow .2s ease;
+}
+
+/* ---------- Stat cards ---------- */
+.stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.stat {
+    flex: 1;
+    min-width: 170px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--elevation-1);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+}
+.stat .label { color: var(--text-muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+/* overflow-wrap: anywhere is a safety net, not the normal path - TSh amounts
+   have no natural break point (commas aren't one), so a big enough number
+   ("TSh 46,434,572,138" and up) can be wider than the card itself. Without
+   this the number would run straight past the card's edge instead of
+   staying inside it. clamp() shrinks the font a bit on medium/narrow
+   screens first, so it only needs to actually wrap in the largest cases. */
+.stat .value { font-size: clamp(19px, 2.2vw, 27px); font-weight: 700; margin-top: 6px; line-height: 1.25; overflow-wrap: anywhere; }
+
+/* ---------- Tables ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+th { background: #fafbfe; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); font-weight: 600; }
+tr:hover td { background: #f8fafc; }
+
+/* ---------- Badges (status chips) ---------- */
+.badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    display: inline-block;
+}
+.badge.paid { background: #dcfce7; color: #166534; }
+.badge.unpaid { background: #fef9c3; color: #854d0e; }
+.badge.overdue { background: #fee2e2; color: #991b1b; }
+.badge.partial { background: #dbeafe; color: #1e40af; }
+
+/* ---------- Buttons (Material contained/text buttons) ---------- */
+.btn {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: var(--elevation-1);
+    transition: background .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.btn:hover { background: var(--primary-hover); box-shadow: var(--elevation-2); }
+.btn:active { transform: translateY(1px); }
+.btn.secondary { background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+.btn.secondary:hover { background: #f4f6fb; }
+.btn.danger { background: #dc2626; }
+.btn.danger:hover { background: #b91c1c; }
+.btn.success { background: #16a34a; }
+.btn.success:hover { background: #128a3e; }
+.btn.small { padding: 5px 12px; font-size: 12.5px; border-radius: 6px; white-space: nowrap; }
+
+/* ---------- Grouped row action buttons (users.php, etc.) ---------- */
+/* A flex gap gives every button an identical, deliberate space between it
+   and the next one - relying on plain inline elements' whitespace for
+   spacing looks inconsistent and made the wider "Send Reset Link" button
+   read as a mismatched, oversized element once it wrapped onto its own
+   line instead of just sitting in the group with even spacing. */
+.action-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.action-buttons form { margin: 0; }
+
+/* ---------- Collapsible inline edit panel (customer.php's "Edit Details") ---------- */
+.toggle-panel { display: none; }
+.toggle-panel.open { display: block; }
+
+/* ---------- Forms ---------- */
+form label { display: block; margin: 14px 0 5px; font-weight: 600; font-size: 13.5px; color: var(--text); }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+input[type=color] { cursor: pointer; }
+
+/* ---------- Password field with a show/hide toggle (login.php) ---------- */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 40px; }
+.pw-toggle {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px 8px;
+    line-height: 1;
+    color: var(--text-muted);
+}
+.pw-toggle:hover { color: var(--text); }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > div { flex: 1; min-width: 180px; }
+.items-table input { margin: 0; }
+.text-right { text-align: right; }
+.muted { color: var(--text-muted); font-size: 13px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+
+/* ---------- Export dropdown (view.php) ---------- */
+.export-menu { position: relative; display: inline-flex; gap: 8px; align-items: center; }
+.export-dropdown {
+    display: none;
+    position: absolute;
+    top: 46px;
+    left: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--elevation-3);
+    min-width: 190px;
+    z-index: 10;
+    overflow: hidden;
+}
+.export-dropdown.open { display: block; }
+.export-dropdown a, .export-dropdown button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 11px 16px;
+    background: none;
+    border: none;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+.export-dropdown a:hover, .export-dropdown button:hover { background: #f4f6fb; }
+
+/* ---------- Export preview modal (view.php) ---------- */
+.preview-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.preview-overlay.open { display: flex; }
+.preview-modal {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--elevation-3);
+    width: 100%;
+    max-width: 860px;
+    height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.preview-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+}
+.preview-modal-x {
+    background: none;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 2px 6px;
+}
+.preview-modal-x:hover { color: var(--text); }
+.preview-modal-body { flex: 1; background: #f3f4f8; overflow: auto; }
+.preview-modal-body iframe { width: 100%; height: 100%; border: none; background: #fff; }
+.preview-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+}
+
+/* ---------- Login / auth pages ---------- */
+.auth-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, var(--secondary), #0f172a);
+    padding: 20px;
+}
+.auth-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px 32px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: var(--elevation-3);
+}
+
+/* ---------- Links ---------- */
+a { color: var(--primary); }
+
+/* ---------- Responsive: tablet & mobile ---------- */
+
+/* Any table wider than its card (invoices/customers/users/audit lists, the
+   line-item editor, etc.) scrolls horizontally inside its own card instead
+   of forcing the whole page wider than the viewport - the single biggest
+   thing that breaks a page like this on a phone. */
+.card { overflow-x: auto; }
+
+/* iOS Safari auto-zooms the whole page when a focused input's font-size is
+   under 16px. Desktop keeps the tighter 14px; phones get bumped to 16px
+   specifically so tapping into a field doesn't trigger that zoom. */
+@media (max-width: 640px) {
+    input[type=text], input[type=email], input[type=password], input[type=date],
+    input[type=number], select, textarea {
+        font-size: 16px;
+    }
+}
+
+/* Tablet range: the fixed 1080px container already shrinks to fit, so this
+   is mostly about tightening the outer padding and giving stat cards room
+   to settle into 2-up instead of an awkward 2.2-up wrap. */
+@media (max-width: 1024px) {
+    .container { padding: 0 12px; }
+    .stat { min-width: 150px; }
+}
+
+/* Phone range: nav becomes a collapsible hamburger menu - collapsed by
+   default, expanded only via the toggle button. Tapping any link inside it
+   is a normal navigation to a new page, which starts collapsed again on
+   its own - there's no state to explicitly "close" after a click. Cards/
+   headings tighten up, and the preview modal goes edge-to-edge since
+   there's no spare width to frame it with. */
+@media (max-width: 768px) {
+    .container { margin: 16px auto; }
+    h1 { font-size: 20px; margin-bottom: 14px; }
+    .card { padding: 16px; }
+
+    /* flex-wrap stays "wrap" (the default) here on purpose - brand + toggle
+       comfortably share one row on their own, and giving .nav-links a full
+       flex-basis below forces IT onto its own new line regardless of how
+       much room is left in that first row, rather than everything getting
+       squeezed to fit on one line together (which is what happens with
+       nowrap - the brand text was the one getting crushed for space). */
+    nav { padding: 0 16px; }
+    nav .brand { padding: 12px 0; font-size: 16px; }
+    .nav-toggle { display: block; }
+    .nav-links { display: none; flex-direction: column; align-items: stretch; flex-basis: 100%; width: 100%; }
+    .nav-links.open { display: flex; }
+    nav a { padding: 12px 16px; width: 100%; border-bottom: none; border-left: 3px solid transparent; }
+    nav a.active { border-left-color: var(--primary); background: rgba(255,255,255,0.06); }
+    .nav-right { margin-left: 0; width: 100%; flex-direction: column; align-items: stretch; border-top: 1px solid rgba(255,255,255,0.12); margin-top: 4px; padding-top: 4px; }
+
+    .preview-overlay { padding: 0; }
+    .preview-modal { max-width: 100%; height: 100%; border-radius: 0; }
+}
+
+/* Small phones: force single-column everywhere flex-wrap would otherwise
+   leave one lonely narrow item dangling on its own line. */
+@media (max-width: 480px) {
+    .stats { flex-direction: column; }
+    .stat { min-width: 100%; }
+    .row > div { min-width: 100%; }
+    /* Stack topbar action buttons full-width instead of a squeezed row of
+       tiny buttons - but only direct topbar children, not every .btn
+       everywhere (table-cell action buttons like Preview/Disable/Send
+       Reset Link should stay their natural inline size). */
+    .topbar { flex-direction: column; align-items: stretch; }
+    .topbar > .btn, .topbar > a.btn, .topbar > .export-menu, .topbar > .export-menu > .btn {
+        width: 100%;
+        text-align: center;
+    }
+    table, th, td { font-size: 13px; }
+    th, td { padding: 9px 10px; }
+}
+
+/* ---------- PRINT STYLES (for view.php / quotation-view.php) ---------- */
+@media print {
+    /* Note: this can't remove the browser's own date/URL header-footer -
+       that's a checkbox in the browser's Print dialog ("More settings" ->
+       "Headers and footers"), not something a page's CSS can control. */
+    @page { margin: 0.5in 0.6in; }
+    nav, .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; }
+    .card { box-shadow: none; padding: 0; border: none; }
+}

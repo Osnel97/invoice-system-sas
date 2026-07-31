@@ -1,0 +1,9 @@
+# Prevent any uploaded file from being executed as a script.
+# This matters: without it, a disguised .php file uploaded as a "logo"
+# could run as code on the server.
+<FilesMatch "\.(php|php\d|phtml|pl|py|cgi|asp|aspx|sh)$">
+    Require all denied
+</FilesMatch>
+
+# Don't let visitors browse the list of uploaded files
+Options -Indexes

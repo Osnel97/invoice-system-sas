@@ -1,0 +1,44 @@
+# Block direct web access to setup/migration files and docs that should
+# never be served to a browser - they contain schema details and (in
+# insert-admin.sql / reset-my-password.sql) were used to seed credentials.
+# Run these files through phpMyAdmin's SQL tab, not by visiting their URL.
+# Also covers Docker Compose's .yml/.yaml files, since docker-compose.yml
+# and the docker/db-init/*.sql scripts live in this same webroot when the
+# whole project folder is bind-mounted into the app container.
+<FilesMatch "\.(sql|md|log|bak|ini|env|yml|yaml)$">
+    Require all denied
+</FilesMatch>
+
+# The Dockerfile has no extension for the pattern above to catch.
+<Files "Dockerfile">
+    Require all denied
+</Files>
+
+# Don't let visitors browse the folder listing.
+Options -Indexes
+
+# ---------- Clean URLs: hide the .php extension ----------
+# The address bar should read /view or /settings, never /view.php or
+# /settings.php. Two rules do this without touching every href/action in
+# the app:
+#   1. Anyone who lands on a *.php URL (an old bookmark, a link still
+#      written with the extension, someone typing it by hand) gets sent to
+#      the extension-less version. Restricted to GET/HEAD only - a 301 on
+#      a POST request can get silently downgraded to GET by the browser,
+#      which would drop the submitted data (e.g. view.php's "Record a
+#      Payment" form posts to add-payment.php).
+#   2. The extension-less URL is then served by internally mapping it back
+#      to the real file - invisible to the browser, the address bar keeps
+#      showing the clean URL.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s/+(.+)\.php[\s?] [NC]
+    RewriteRule ^ /%1 [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^(.+)$ $1.php [L]
+</IfModule>
